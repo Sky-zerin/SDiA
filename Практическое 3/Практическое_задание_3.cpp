@@ -1,33 +1,46 @@
 ﻿#include <iostream>
+#include <vector>
 
 using namespace std;
 
-
-int stack[10000];
-int high = -1;
-
-void push(int value);
-int pop();
-bool isEmpty();
+vector<vector<int>> build_children(const vector<int>& parent) {
+    int n = parent.size();
+    vector<vector<int>> children(n);
+    for (int i = 0; i < n; ++i) {
+        if (parent[i] != -1) {
+            children[parent[i]].push_back(i);
+        }
+    }
+    return children;
+}
 
 int main() {
-	push(20);
-	push(100);
+    vector<int> parent = { -1, 0, 0, 1, 2, 2, 3, 3, 3, 4 };
+    int n = parent.size();
 
-	cout << pop() << endl;
-	cout << isEmpty() << endl;
+    vector<vector<int>> children = build_children(parent);
 
-	return 0;
-}
+    vector<int> leaves;
+    int sum_children_nonleaf = 0;
+    int count_nonleaf = 0;
 
-void push(int value) {
-	stack[++high] = value;
-}
+    for (int v = 0; v < n; ++v) {
+        if (children[v].empty()) {
+            leaves.push_back(v);
+        }
+        else {
+            sum_children_nonleaf += children[v].size();
+            count_nonleaf++;
+        }
+    }
 
-int pop() {
-	return stack[high--];
-}
+    double avg = (count_nonleaf > 0) ? (double)sum_children_nonleaf / count_nonleaf : 0.0;
 
-bool isEmpty() {
-	return high == -1;
+    cout << "Листья: [";
+    for (size_t i = 0; i < leaves.size(); ++i) {
+        cout << leaves[i] << (i == leaves.size() - 1 ? "" : ", ");
+    }
+    cout << "], их " << leaves.size() << "; среднее у нелистовых " << avg << endl;
+
+    return 0;
 }
